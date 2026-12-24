@@ -1,6 +1,6 @@
 # Gaussian Turntable · Agent 操作指南
 
-这是一套固定姿态、单人、整圈全身 3D Gaussian Splatting 工程。先读 [README](README.md) 和 [复现教程](docs/reproduce.md)，根据用户目标选择最短执行路径。所有命令从仓库根目录执行。文件分为 Git 中的工程和 [私有 Release](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.0.0) 中的大附件。
+这是一套固定姿态、单人、整圈全身 3D Gaussian Splatting 工程。先读 [README](README.md) 和 [复现教程](docs/reproduce.md)，根据用户目标选择最短执行路径。所有命令从仓库根目录执行。文件分为 Git 中的工程和 [私有 Release](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0) 中的大附件。
 
 ## 按目标操作
 
@@ -11,6 +11,7 @@
 | 修改网页 | `model.ply`、`records/view.json` | 修改 [模板](viewer/index.html) 和 [交互逻辑](viewer/viewer.js)，执行 `npm ci` 和 `python3 tools/export_html.py --output work/viewer.html`。新页面应内嵌同一个模型 |
 | 重建模型 | `orbit-124.zip`、Git 中的遮罩和机位 | 准备 CUDA 与 Node 环境后，执行 `python3 tools/reconstruct.py all`。交付 `work/reconstruction/export/` 中的产物 |
 | 从原帧估计相机 | 归档 PNG 和 U²-Net | 执行 `python3 tools/reconstruct.py all --recompute --work work/from-frames`，检查视角分配及初始点云 |
+| 制作展示片 | `viewer.html`、`model.ply`、匹配的相机记录 | 执行 `python3 tools/showcase.py`。重训后加 `--bundle work/reconstruction/export`。主展示片用 `work/showcase/turntable.mp4`，动图用同目录下的 `turntable.webp` |
 | 生成输入 | 全身定妆图或两张参考图 | 阅读 [工作流](workflows/)，用 [生成脚本](tools/generate.py) 提交指定阶段。定妆用 Qwen，整圈全身用 H3 |
 | 换角色 | 新的全身图和对应提示词 | 按 [换角色说明](docs/reproduce.md#换角色) 重做分割和标定，复核局部检查区域 |
 
@@ -19,7 +20,7 @@
 仅需浏览时，下载 HTML 即可。在用户指定的本地桌面打开。远程机器上的文件应提供可授权下载的链接或实际本地路径。
 
 ```bash
-gh release download v1.0.0 --repo Arekejoker/gaussian-turntable -p viewer.html -D release
+gh release download v1.1.0 --repo Arekejoker/gaussian-turntable -p viewer.html -D release
 (cd release && grep '  viewer.html$' SHA256SUMS | sha256sum -c -)
 ```
 
@@ -39,6 +40,7 @@ gh release download v1.0.0 --repo Arekejoker/gaussian-turntable -p viewer.html -
 1. `python3 tools/check.py` 检查项目。大附件已下载时执行 `python3 tools/check.py --release`。
 2. 网页测试目录同时包含 `viewer.html` 和 `model.ply`。执行 `python3 tests/browser.py release`，或传入本机的导出目录。检查 `work/browser/browser.json`、两次 55° 截图和反向 305° 截图。
 3. 重训后检查 `verification.json` 的 8 个留出机位、轮廓与眼部误差。检查整圈的眼睛、手指、圣诞球、围巾和鞋跟。精确文件哈希只用于确认下载或从相同参数导出的文件。
-4. 视频检查为 1080 × 1920、60 fps、420 帧、7 秒。查看 `video-checks.json`，确认画面不切边、首尾衔接自然。
+4. 主展示片由 120 帧粒子成形和 300 帧鼠标环绕组成，9 秒版保留 420 帧原速鼠标环绕。两版均为 1440 × 1800、60 fps。检查 `showcase.json` 的 `matched_handoff` 和 `sweep_degrees`，并抽查首页动图能看到粒子开场。
+5. 纯模型环绕片 `model-orbit.mp4` 的规格为 1080 × 1920、60 fps、420 帧、7 秒。查看 `video-checks.json`，确认画面不切边、首尾衔接自然。
 
 需要复制到新任务的完整指令见 [Agent 提示词](docs/agent-prompt.md)。

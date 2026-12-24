@@ -107,7 +107,7 @@ def export(name):
 def clip():
     model = pk.params(dest / "model.ply")
     width, height = 1080, 1920
-    out = pk.enc(dest / "turntable.mp4", width, height)
+    out = pk.enc(dest / "model-orbit.mp4", width, height)
     K = pk.intr(width, height, focus * height / H * 0.975)
     delta = []
     small = []
@@ -145,7 +145,7 @@ def clip():
         np.vstack([np.hstack(small[i : i + 4]) for i in range(0, 12, 4)]),
         [cv.IMWRITE_JPEG_QUALITY, 95],
     )
-    cap = cv.VideoCapture(str(dest / "turntable.mp4"))
+    cap = cv.VideoCapture(str(dest / "model-orbit.mp4"))
     assert cap.isOpened() and cap.get(cv.CAP_PROP_FPS) == 60
     for i in range(420):
         ok, frame = cap.read()

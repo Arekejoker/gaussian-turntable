@@ -1,0 +1,38 @@
+{
+  "model_sha256": "aad8cc63dd95cfad9c651da093845de58a1f9e52824208b2f4b3ecaaaaa19302",
+  "viewer_sha256": "3db568fdbdfc4b8fadcbe5f79f2e22440474e1e1375c7f46903e7396c8dd03ec",
+  "points": 465247,
+  "width": 1440,
+  "height": 1800,
+  "fps": 60,
+  "seed": 9281,
+  "intro_frames": 120,
+  "matched_handoff": true,
+  "mouse_down": [
+    24,
+    219
+  ],
+  "mouse_up": [
+    185,
+    389
+  ],
+  "source_frames": 420,
+  "files": {
+    "turntable.mp4": {
+      "frames": 420,
+      "duration": 7.0,
+      "sha256": "14e0a8220fcc06c3d11e63207ae400075b5a659e68594e00d279a6d0ccf45de4",
+      "browser_frames": 300,
+      "sweep_degrees": 360,
+      "max_step_degrees": 3
+    },
+    "turntable-9s.mp4": {
+      "frames": 540,
+      "duration": 9.0,
+      "sha256": "8ab156e1c219af4c398826c714eaf17ac02680378038551f1534e9cf137bded3",
+      "browser_frames": 420,
+      "sweep_degrees": 360,
+      "max_step_degrees": 2
+    }
+  }
+}

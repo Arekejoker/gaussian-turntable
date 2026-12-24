@@ -121,6 +121,38 @@ def check_graphs():
         print("OK", name, "workflow")
 
 
+def check_showcase(hashes, full):
+    report = read("showcase.json")
+    require(
+        report["model_sha256"] == hashes["model.ply"]
+        and report["viewer_sha256"] == hashes["viewer.html"],
+        "Showcase input mismatch",
+    )
+    require(
+        report["points"] == read("view.json")["gaussians"]
+        and report["matched_handoff"],
+        "Missing particle transition",
+    )
+    require(
+        (report["width"], report["height"], report["fps"], report["intro_frames"])
+        == (1440, 1800, 60, 120),
+        "Unexpected showcase format",
+    )
+    for name, frames in [("turntable.mp4", 420), ("turntable-9s.mp4", 540)]:
+        video = report["files"][name]
+        require(
+            video["sha256"] == hashes[name]
+            and video["frames"] == frames
+            and video["browser_frames"] + report["intro_frames"] == frames
+            and video["sweep_degrees"] == 360
+            and video["max_step_degrees"] <= 3,
+            f"Unexpected edit for {name}",
+        )
+        if full or name == "turntable.mp4":
+            verify(RELEASE / name, hashes[name])
+    verify(RELEASE / "model-orbit.mp4", hashes["model-orbit.mp4"])
+
+
 def check_release(hashes):
     for name in ("viewer.html", "model.ply"):
         verify(RELEASE / name, hashes[name])
@@ -143,7 +175,7 @@ def check_release(hashes):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
-        "--release", action="store_true", help="Include the three large downloads"
+        "--release", action="store_true", help="Include all release downloads"
     )
     cli.add_argument("--models", type=Path, help="ComfyUI models folder")
     cli.add_argument("--u2net", type=Path, help="Path to u2net.onnx")
@@ -165,7 +197,7 @@ def main():
         == read("inputs.json")["release/orbit-124.zip"]["sha256"],
         "Orbit record mismatch",
     )
-    verify(RELEASE / "turntable.mp4", hashes["turntable.mp4"])
+    check_showcase(hashes, args.release)
     for name, meta in read("inputs.json").items():
         if args.release or name.startswith("assets/"):
             verify(ROOT / name, meta["sha256"], meta["bytes"])

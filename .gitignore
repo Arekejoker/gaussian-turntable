@@ -12,5 +12,6 @@ __pycache__/
 *.safetensors
 /release/*
 !/release/turntable.mp4
+!/release/model-orbit.mp4
 !/release/README.md
 !/release/SHA256SUMS

@@ -4,23 +4,27 @@
 
 从一张全身定妆图出发，用 MiniMax H3 生成一圈固定姿态的全身视图，再用 98 个机位训练出一个 **465,247 个高斯点的 3DGS 模型**。下载一个 HTML，就能离线拖动人物、放大面部、转到背面看围巾的流苏。
 
-[下载离线交互页](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.0.0/viewer.html) · [下载原始 PLY](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.0.0/model.ply) · [完整复现教程](docs/reproduce.md) · [给 Agent 的操作指南](AGENTS.md)
+[下载离线交互页](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/viewer.html) · [下载原始 PLY](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/model.ply) · [完整复现教程](docs/reproduce.md) · [给 Agent 的操作指南](AGENTS.md)
 
-[![从最终 PLY 渲染的 7 秒环绕预览，点击下载高清 MP4](docs/turntable.webp)](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.0.0/turntable.mp4)
+[![蓝金色粒子汇聚成圣诞肖像，随后鼠标拖动人物旋转一周，点击下载 7 秒高清 MP4](docs/turntable.webp)](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/turntable.mp4)
 
-[下载完整视频 · 7 秒 · 1080 × 1920 · 60 fps](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.0.0/turntable.mp4)　[查看十二个角度](docs/orbit.jpg)
+**前 2 秒**，465,247 个发光粒子聚成圣诞肖像。接着镜头回到网页，鼠标分两次拖动人物，经过背面再回到正面。
+
+[7 秒展示片](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/turntable.mp4) · [9 秒原速版](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/turntable-9s.mp4) · [纯模型环绕](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/model-orbit.mp4) · [十二个角度](docs/orbit.jpg)
 
 ## 选择要下载的文件
 
-[v1.0.0 全部附件](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.0.0) 沿用仓库的访问权限。请先登录有权限的 GitHub 账号。
+[v1.1.0 全部附件](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0) 沿用仓库的访问权限。请先登录有权限的 GitHub 账号。
 
 | 想做什么 | 下载 | 使用方式 |
 | --- | --- | --- |
-| 直接旋转人物 | [viewer.html](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.0.0/viewer.html) · 142.5 MiB | 保存到电脑，使用支持 WebGL 2 的桌面浏览器打开。模型、代码、样式都在文件里 |
-| 在其他渲染器里使用 | [model.ply](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.0.0/model.ply) · 104.7 MiB | 用支持 3D Gaussian Splatting 和三阶球谐的查看器导入。初始相机见 [view.json](records/view.json) |
-| 自己训练 | [orbit-124.zip](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.0.0/orbit-124.zip) · 179.2 MiB | 放入 `release/`，保持 ZIP 原状。124 张无损 RGB PNG，配套 [前景遮罩](assets/masks.zip) 和 [机位参数](records/views.json) 已随 Git 提供 |
-| 只看演示 | [turntable.mp4](release/turntable.mp4) · 3.2 MiB | 从 PLY 环绕渲染的 420 帧视频 |
-| 校验下载 | [SHA256SUMS](release/SHA256SUMS) | 在存放四个附件的目录中执行 `sha256sum -c SHA256SUMS` |
+| 直接旋转人物 | [viewer.html](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/viewer.html) · 142.5 MiB | 保存到电脑，使用支持 WebGL 2 的桌面浏览器打开。模型、代码、样式都在文件里 |
+| 在其他渲染器里使用 | [model.ply](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/model.ply) · 104.7 MiB | 用支持 3D Gaussian Splatting 和三阶球谐的查看器导入。初始相机见 [view.json](records/view.json) |
+| 自己训练 | [orbit-124.zip](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/orbit-124.zip) · 179.2 MiB | 放入 `release/`，保持 ZIP 原状。124 张无损 RGB PNG，配套 [前景遮罩](assets/masks.zip) 和 [机位参数](records/views.json) 已随 Git 提供 |
+| 看粒子成形和网页操作 | [turntable.mp4](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/turntable.mp4) · 7 秒 | 2 秒粒子开场与 5 秒鼠标环绕，1440 × 1800，60 fps |
+| 看原速操作 | [turntable-9s.mp4](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/turntable-9s.mp4) · 9 秒 | 相同开场，保留网页录制的全部 420 帧 |
+| 只看人物 | [model-orbit.mp4](release/model-orbit.mp4) · 7 秒 | 匀速相机环绕模型，1080 × 1920，60 fps，无界面 |
+| 校验下载 | [SHA256SUMS](release/SHA256SUMS) | 在存放六个文件和校验表的目录中执行 `sha256sum -c SHA256SUMS` |
 
 ### 在浏览器里看细节
 
@@ -45,12 +49,15 @@
 | 3 · 标定 | 分割前景，通过轮廓变化估计非匀速的旋转角度，用多视角轮廓交集得到初始点云 | [轮廓](pipeline/segment.py) · [角度](pipeline/angles.py) · [相机](pipeline/calibrate.py) · [点云](pipeline/hull.py) |
 | 4 · 训练 | 先用 48 个基础机位拟合主体，再加入 50 个补充机位。全身跟踪、局部对齐和纹理优化共用同一套三维参数 | [主训练](pipeline/train.py) · [配准](pipeline/polish.py) · [精修](pipeline/refine/) |
 | 5 · 交付 | 导出单个静态 PLY。用 Three.js 和 Spark 打包交互页，用 gsplat 离线渲染视频 | [模型与视频导出](pipeline/refine/export.py) · [网页打包](tools/export_html.py) · [浏览器源码](viewer/viewer.js) |
+| 6 · 展示 | 每个高斯点对应一颗粒子，沿三维螺旋轨迹成形，再衔接实际网页拖动 | [粒子开场](pipeline/refine/particles.py) · [网页录制](tools/capture.py) · [合成与校验](tools/showcase.py) |
 
 ### 124 帧、98 个机位和 420 帧分别指什么
 
 H3 提供 **124 张全身图**。首尾附近的多个画面很相似，且角色旋转的速度并不恒定。标定时按角度覆盖来取样，选出 **48 + 50 = 98** 个训练机位。另取 **8** 帧做留出检查，剩余 **18** 帧不参与高斯拟合。网页可停在任意角度。
 
-演示视频另设一条匀速相机轨迹，以每帧 `360° / 420` 的角度增量拍摄成品。下图每隔 30° 取一个视角。
+**7 秒展示片**共有 420 帧，前 120 帧为粒子开场，后 300 帧从整圈网页操作中等间隔取样。**9 秒原速版**有 120 帧开场和 420 帧网页操作。
+
+**纯模型环绕片**另设一条匀速相机轨迹，以每帧 `360° / 420` 的角度增量拍摄成品。下图每隔 30° 取一个视角。
 
 ![从成品 PLY 渲染，按行依次为零度到三百三十度](docs/orbit.jpg)
 
@@ -63,7 +70,7 @@ H3 提供 **124 张全身图**。首尾附近的多个画面很相似，且角�
 有 Python 3.12 和 Node.js 即可。把 [查看器模板](viewer/index.html) 或 [交互逻辑](viewer/viewer.js) 改好后运行以下命令。
 
 ```bash
-gh release download v1.0.0 -p model.ply -D release
+gh release download v1.1.0 -p model.ply -D release
 npm ci
 python3 tools/export_html.py --output work/viewer.html
 ```
@@ -75,7 +82,7 @@ python3 tools/export_html.py --output work/viewer.html
 先按 [环境说明](docs/reproduce.md#环境) 安装 CUDA 版 PyTorch、gsplat 和 FFmpeg。若已有准备好的环境，执行以下命令即可完成从 PNG 到 PLY、网页和视频的流程。
 
 ```bash
-gh release download v1.0.0 -p orbit-124.zip -D release
+gh release download v1.1.0 -p orbit-124.zip -D release
 npm ci
 python3 tools/reconstruct.py all
 ```
@@ -85,6 +92,16 @@ python3 tools/reconstruct.py all
 ```bash
 python3 tools/reconstruct.py all --recompute --work work/from-frames
 ```
+
+### 制作带粒子开场的展示片
+
+使用现成的 `release/viewer.html` 和 `release/model.ply` 即可。准备好 CUDA 版 PyTorch、gsplat、FFmpeg 和 Playwright 后执行以下命令。
+
+```bash
+python3 tools/showcase.py
+```
+
+输出在 `work/showcase/`，包含 7 秒版、9 秒版和首页动图。使用自己训练的模型时执行 `python3 tools/showcase.py --bundle work/reconstruction/export`。详见 [粒子开场与录制教程](docs/reproduce.md#6-粒子成形与鼠标环绕)。
 
 ### 从定妆图重新生成环绕
 
@@ -104,7 +121,8 @@ python3 tools/generate.py orbit
 | [留出帧渲染](records/validation.json) | 8 个机位的前景轮廓平均 IoU 为 **0.9676**。前景内部平均 RGB 绝对误差为 **5.28 / 255** |
 | [面部观察](pipeline/refine/validate.py) | 5 帧可见眼部区域的平均误差为 **14.03 / 255**。侧面眼睛比正面柔和，轮廓指标无法单独代表五官清晰度 |
 | [离线交互](records/browser.json) | Chromium 断网打开 HTML，检查模型一致性、鼠标拖动和滚轮、面部、背面、复位、自动旋转和自由视角。拖动期间绘图缓冲区尺寸保持不变 |
-| [视频](records/video.json) | 验证 420 帧均可解码，渲染时另检查 360° 与 0° 的接缝，成片省去重复尾帧 |
+| [粒子展示片](records/showcase.json) | 开场末帧与网页首帧逐像素相同。7 秒和 9 秒版从正面出发，经过 180° 并完成 360°。逐帧解码检查两版成片 |
+| [纯模型环绕](records/video.json) | 验证 420 帧均可解码，渲染时另检查 360° 与 0° 的接缝，成片省去重复尾帧 |
 
 留出帧的 RGB 没有参与高斯训练。轮廓参与了整圈转速估计，检查反映对同一条合成序列的拟合程度。完整指标口径和复验命令见 [复现教程](docs/reproduce.md#验证成品)。
 

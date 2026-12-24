@@ -1,6 +1,6 @@
 # 从全身定妆图到 3DGS
 
-[返回项目首页](../README.md) · [Agent 操作指南](../AGENTS.md) · [下载成品和素材](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.0.0)
+[返回项目首页](../README.md) · [Agent 操作指南](../AGENTS.md) · [下载成品和素材](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0)
 
 复现这个角色时，推荐从归档的 124 帧开始。它们固定了外观、姿态和各视角的遮挡关系，适合验证训练代码。想重新制作输入时，可以从第 1 节或第 2 节开始。
 
@@ -24,11 +24,11 @@
 gh repo clone Arekejoker/gaussian-turntable
 cd gaussian-turntable
 python3 tools/check.py
-gh release download v1.0.0 -D release -p viewer.html -p model.ply -p orbit-124.zip
+gh release download v1.1.0 -D release -p viewer.html -p model.ply -p orbit-124.zip -p turntable-9s.mp4
 python3 tools/check.py --release
 ```
 
-演示 MP4 与 SHA256SUMS 随 Git 提供。`tools/check.py` 只用标准库，默认检查 Git 中的素材哈希、机位划分、工作流引用和视频。指定 `--release` 后还会检查三个大附件，解码 HTML 里的模型并核对 PLY 哈希。若只训练，单独下载 `orbit-124.zip` 即可。
+7 秒展示片、纯模型环绕片与 SHA256SUMS 随 Git 提供。`tools/check.py` 只用标准库，默认检查 Git 中的素材哈希、机位划分、工作流引用和视频。指定 `--release` 后还会检查四个额外附件，解码 HTML 里的模型并核对 PLY 哈希。若只训练，单独下载 `orbit-124.zip` 即可。
 
 ### 准备训练环境
 
@@ -162,7 +162,7 @@ python tools/reconstruct.py video
 | --- | --- |
 | `model.ply`、`jobs.json` | 二进制小端 3DGS 模型和匹配的初始相机 |
 | `viewer.html` | 内嵌完整 PLY 和渲染代码的离线交互页 |
-| `turntable.mp4`、`orbit.jpg` | 7 秒 H.264 演示和每隔 30° 取样的十二视图 |
+| `model-orbit.mp4`、`orbit.jpg` | 7 秒纯模型环绕和每隔 30° 取样的十二视图 |
 | `verification.json`、`validation-views.png`、`video-checks.json` | 留出指标、检查图和视频验证结果 |
 
 如果只调整网页，可沿用当前模型及其对应相机。命令中的反斜杠为 Bash 续行符。
@@ -174,6 +174,32 @@ python tools/export_html.py \
   --output work/reconstruction/export/viewer.html \
   --title "圣诞肖像"
 ```
+
+## 6. 粒子成形与鼠标环绕
+
+使用仓库里的 PLY 和网页就能制作展示片。只需下载 `model.ply`、`viewer.html`，相机记录在 `records/view.json`。脚本会校验 HTML 的内嵌 PLY 与磁盘模型一致，并核对相机位置和视场角。
+
+在前文的 CUDA 环境中安装 Playwright。使用支持 libx264 和 libwebp_anim 的 FFmpeg。录制逐帧等待网页绘制完成，开启 WebGL 硬件加速能大幅节省时间。
+
+```bash
+python -m pip install playwright==1.61.0
+python -m playwright install chromium
+python tools/showcase.py
+```
+
+需要使用本机训练结果时，可改为以下命令。导出目录需同时包含 `model.ply`、`jobs.json` 和 `viewer.html`。
+
+```bash
+python tools/showcase.py --bundle work/reconstruction/export --out work/portrait-demo
+```
+
+可用 `BROWSER_PYTHON` 指定安装了 Playwright 的 Python，用 `CHROMIUM` 指定浏览器可执行文件。制作机器在 X11 下使用 `BROWSER_ARGS="--enable-gpu --ignore-gpu-blocklist --use-gl=angle --use-angle=gl --ozone-platform=x11"`。浏览器以离线模式载入文件。
+
+1. [录制操作](../tools/capture.py) 以 640 × 800 的网页视口和 2.25 倍像素比截取 1440 × 1800 的画面。Playwright 在第 24、219 帧按下鼠标，在第 185、389 帧松开。两次拖动各完成半圈。页面通过指针事件显示箭头与按下反馈，每帧的实际角度写入 `angles.json`。
+2. [渲染开场](../pipeline/refine/particles.py) 从同一份 PLY 读取高斯中心、尺度、旋转、不透明度和球谐颜色，随机种子固定为 9281。每个点沿三维轨迹回到模型坐标。多次采样形成短拖尾，蓝金色光点聚成轮廓，红围巾和面部先显现，随后恢复全身。相机回到网页正面视角，开场末帧与网页首帧的 RGB 逐像素相同。
+3. [合成展示片](../tools/showcase.py) 保留完整的 120 帧开场。7 秒版从 420 帧拖动记录中均匀取 300 帧，保留首尾。9 秒版使用全部 420 帧。两版均检查转角递增、经过背面、累计旋转 360°，再用 FFprobe 核对格式并用 FFmpeg 完整解码。
+
+默认结果保存在 `work/showcase/`，包括 `turntable.mp4`、`turntable-9s.mp4`、首页动图 `turntable.webp` 和 [验收记录](../records/showcase.json)。`frames/` 与 `intro/` 是制作时的无损中间帧，播放成品无需这些目录。
 
 ## 验证成品
 
@@ -200,8 +226,10 @@ python tests/browser.py
 
 ### 视频检查
 
+两条粒子展示片均为 1440 × 1800、60 fps，分别是 420 帧和 540 帧。[合成脚本](../tools/showcase.py) 在编码后验证视频参数，并检查浏览器的角度记录和两段画面的衔接。纯模型环绕片可按下例复核。
+
 ```bash
-ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of csv=p=0 release/turntable.mp4
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of csv=p=0 release/model-orbit.mp4
 ```
 
 应得到 `h264,1080,1920,60/1,7.000000,420`。[渲染记录](../records/video.json) 包含相邻帧平均差、跨接缝差和四边最小留白。渲染时额外生成 360° 的检查帧，与首帧逐像素比较后丢弃，避免首尾停顿。
