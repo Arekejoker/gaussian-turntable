@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__TITLE__ · 360°</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 48% 40%,#faf8f5 0%,#e7e5e2 56%,#c4c4c6 115%);
+color:#272426;font:14px system-ui,"Noto Sans CJK SC",sans-serif;user-select:none}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,aside,nav{position:fixed}header{left:4vw;top:4vh;pointer-events:none}
+h1{font:500 clamp(22px,3.2vw,38px)/1.25 "Noto Serif CJK SC",serif;letter-spacing:.12em;margin:0 0 10px}
+output{font-size:11px;color:#625c5c;letter-spacing:.045em}
+aside{right:4vw;top:4vh;display:grid;gap:10px;justify-items:end}
+#angle{font:500 16px ui-monospace,monospace;letter-spacing:.06em}
+nav{bottom:max(2.8vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;
+padding:5px;background:#ffffffe0;border:1px solid #fff;border-radius:30px;box-shadow:0 5px 28px #32251c19}
+button{cursor:pointer;color:inherit;border:0;border-radius:22px;background:transparent;font:500 13px system-ui;padding:10px 16px;white-space:nowrap}
+button:focus-visible{outline:2px solid #92182d;outline-offset:2px}
+button:hover{background:#0001}
+button[aria-pressed=true]{background:#e7e1dc}
+#auto{background:#932132;color:white;padding-inline:20px}
+#auto:hover{background:#771526}
+#mode{border:1px solid #19111630;background:#ffffff75;padding:7px 14px}
+#hint{position:fixed;bottom:5%;left:4vw;color:#665f60;font-size:11px;letter-spacing:.04em;pointer-events:none}
+#floor{position:fixed;left:0;top:0;pointer-events:none;z-index:-1;height:3.7vh;transform:translate(-50%,-50%);
+background:radial-gradient(ellipse,#2d212041,transparent 70%)}
+@media(max-width:1070px){#hint{display:none}}
+@media(max-width:520px),(max-height:550px){header,aside{top:2vh}h1{margin-bottom:4px;font-size:18px}
+output{font-size:10px}nav{bottom:max(1.3vh,env(safe-area-inset-bottom));padding:4px}
+button,#auto{font-size:12px;padding:9px 11px}#mode{font-size:11px;padding:5px 9px}#angle{font-size:13px}}
+@media(max-width:350px){nav button,#auto{padding-inline:7px}}
+</style>
+<div id="floor"></div>
+<header><h1>__TITLE__</h1><output>正在载入模型…</output></header>
+<aside><span id="angle">000°</span><button id="mode" title="切换水平旋转和自由俯仰">自由视角</button></aside>
+<div id="hint">拖动旋转　滚轮缩放　← → 微调</div>
+<nav aria-label="视图控制"><button id="auto">自动旋转</button><button id="portrait">面部</button><button id="back">背面</button><button id="reset">复位</button></nav>

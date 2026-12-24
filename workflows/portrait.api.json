@@ -1,0 +1,121 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "type": "qwen_image"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "gaussian-turntable/pose.png"
+    }
+  },
+  "5": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "prompt": "以<image1>作为完整人物姿势、衣服、构图、道具与光线的准确参考，以<image2>作为同一位成年女性的面部身份与眼神细节参考。拍摄一张竖版高清写实全身棚拍照片。整张只有一个人、一双完整的黑色高跟鞋和一颗红色圣诞球。完全沿用第一张照片的取景范围、机位、自然人体比例、肩膀角度、发型、微斜的头部、微收下巴、闭唇微笑和单脚站姿。人物身体微微转向画面左方，双手自然并拢捧着画面左侧的一只红色金顶玻璃小挂球。右侧黑色高跟鞋随弯曲的膝盖向后抬起，朝下的鞋尖与垂直细鞋跟清晰分离，另一只黑鞋稳稳着地，单脚支撑。帽子、鞋底、鞋尖、手指、围巾流苏全部完整入镜，四周留少量中灰色背景。\n精确还原第二张照片里同一张自然的脸，保持眼睛的大小、方向、形状和距离，画面右眼略高于左眼。瞳孔和虹膜细节在焦内，灰蓝色虹膜、深色圆形瞳孔、细小自然的白色眼神光、清晰的上下眼睑弧线，细密真实的睫毛，轻柔的珊瑚色唇妆，皮肤白皙自然且全身肤色一致。纯黑色齐下巴的短发。保留红色圣诞帽，白色绒球在画面左侧，银色双圈耳夹在画面右侧。红色针织围巾带长流苏自然垂在画面右边，白毛绒领边的黑丝绒长袖连衣裙、白色过膝蕾丝长袜和原来的小酒红色蝴蝶结。精细针织纹理和丝绒质感，柔和均匀的影棚光线，中性灰色无缝背景，浅淡接触阴影，长焦人像，全景深，干净、真实、细节清楚。无文字、无拼图、无边框、无其它人物、无道具背景。",
+      "negative_prompt": "",
+      "resolution": 0,
+      "images.image_1": [
+        "10",
+        0
+      ],
+      "images.image_2": [
+        "9",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "5",
+        0
+      ],
+      "negative": [
+        "5",
+        1
+      ],
+      "latent_image": [
+        "5",
+        2
+      ],
+      "seed": 741829,
+      "steps": 20,
+      "cfg": 3,
+      "sampler_name": "er_sde",
+      "scheduler": "beta",
+      "denoise": 1
+    }
+  },
+  "7": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "6",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "7",
+        0
+      ],
+      "filename_prefix": "gaussian-turntable/portrait"
+    }
+  },
+  "9": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "gaussian-turntable/identity.png"
+    }
+  },
+  "10": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "4",
+        0
+      ],
+      "width": 2048,
+      "height": 4096,
+      "upscale_method": "lanczos",
+      "crop": "disabled"
+    }
+  }
+}

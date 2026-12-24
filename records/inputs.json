@@ -1,0 +1,22 @@
+{
+  "assets/identity.png": {
+    "bytes": 2666659,
+    "sha256": "12a900e724d1ad0104670edc3bae71236834ca7314760392090f1e691de81313"
+  },
+  "assets/masks.zip": {
+    "bytes": 4533874,
+    "sha256": "c6099dfa8434d60239f59a543f1fa762aa9b5cfb5cc6b5a845a2f7d044faa777"
+  },
+  "assets/portrait.png": {
+    "bytes": 12337056,
+    "sha256": "710f42f398da15e96f24395edad1940ace8ec05e7f9d8d027da3bb5ef3fbdecb"
+  },
+  "assets/pose.png": {
+    "bytes": 1825864,
+    "sha256": "3af7ac5babc73d4d23434b626e9d6290650e82b0ed50c25a26de3082680156fe"
+  },
+  "release/orbit-124.zip": {
+    "bytes": 187902285,
+    "sha256": "b116ece67aaec5f2cc270c90a921ae9a0efcc09526bc110a869faed8067f46a1"
+  }
+}

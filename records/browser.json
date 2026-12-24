@@ -1,0 +1,46 @@
+{
+  "pose": {
+    "studio": true,
+    "captureOrbit": true,
+    "halfWidth": 0.06436781609195402,
+    "halfHeight": 0.11443167305236271,
+    "center": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "up": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "count": 465247,
+    "camera": [
+      0.0,
+      -0.2628479945237135,
+      -5.015438511602213
+    ]
+  },
+  "renderer_hash": "e5f91cc8c5095845c2f824b9259f42d455d67cfda823332ec2b4cdca4de14735",
+  "drag_observations": 26,
+  "angles": 23,
+  "moving_busy": 23,
+  "buffer": [
+    1472,
+    1536
+  ],
+  "errors": [],
+  "controls": [
+    "drag",
+    "wheel",
+    "portrait",
+    "arrows",
+    "shift+arrows",
+    "back",
+    "reset",
+    "free",
+    "auto"
+  ],
+  "chromium": "149.0.7827.0",
+  "same_view_pixels": true
+}

@@ -1,0 +1,16 @@
+/work/
+/dist/
+/node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.DS_Store
+.env
+*.log
+*.pt
+*.safetensors
+/release/*
+!/release/turntable.mp4
+!/release/README.md
+!/release/SHA256SUMS
