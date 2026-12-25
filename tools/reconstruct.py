@@ -148,6 +148,26 @@ def calibrate(work):
     run(work, "hull.py", "build")
 
 
+def registration_complete(folder, steps, source_steps):
+    path = folder / "settings.json"
+    if not path.is_file():
+        return False
+    info = read(path)
+    if info["source_steps"] != source_steps:
+        raise ValueError(
+            f"Unexpected input checkpoint for {folder}. Use a fresh --work."
+        )
+    if info["steps"] == steps // 2:
+        return False  # Older runs wrote settings.json at the halfway checkpoint.
+    if info["steps"] != steps:
+        raise ValueError(f"Unexpected training length in {path}")
+    for name in ("dataset.json", "samples.json", f"params_{steps - 1}.pt"):
+        item = folder / name
+        if not item.is_file() or not item.stat().st_size:
+            raise ValueError(f"Incomplete registration output: {item}")
+    return True
+
+
 def train(work):
     t = work / "turntable"
     base, aligned, dense = (t / k for k in ("base", "aligned", "dense"))
@@ -169,9 +189,9 @@ def train(work):
             6000,
             *resume,
         )
-    if not (aligned / "settings.json").is_file():
+    if not registration_complete(aligned, 2400, 6000):
         run(work, "polish.py", base, aligned, "--steps", 2400)
-    if not (dense / "settings.json").is_file():
+    if not registration_complete(dense, 3332, 2400):
         run(
             work,
             "polish.py",

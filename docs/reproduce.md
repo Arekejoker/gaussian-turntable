@@ -21,7 +21,7 @@
 ### 获取仓库和成品
 
 ```bash
-gh repo clone Arekejoker/gaussian-turntable
+git clone https://github.com/Arekejoker/gaussian-turntable.git
 cd gaussian-turntable
 python3 tools/check.py
 gh release download v1.1.0 -D release -p viewer.html -p model.ply -p orbit-124.zip -p turntable-9s.mp4
@@ -145,7 +145,7 @@ python tools/reconstruct.py refine
 
 [轨迹跟踪](../pipeline/refine/trajectories.py) 在相邻训练帧上检查双向运动，并用多视角重投影筛选轨迹。[局部对齐](../pipeline/refine/align.py) 在多个尺度估计双向偏移。[联合优化](../pipeline/refine/balanced.py) 同时考虑这些轨迹和直接来自图像的颜色。[纹理优化](../pipeline/refine/texture_pass.py) 降低不确定对应的权重，保留清晰区域的纹理。光流只在训练时使用。
 
-基础训练可从 `turntable/base/latest.pt` 恢复。若中断，重新运行 `train`，完成的配准阶段会跳过。`refine` 会识别完整的阶段产物，未完成的优化阶段从该阶段开头计算。更换输入或训练配置时请指定新的工作目录。
+基础训练可从 `turntable/base/latest.pt` 恢复。若中断，重新运行 `train`。只有达到目标步数且最终参数、数据集和采样记录齐全的配准阶段才会跳过。中途保存的配准参数未包含优化器状态，未完成的配准会从该阶段开头计算。`refine` 同样按阶段恢复。更换输入或训练配置时请指定新的工作目录。
 
 ## 5. 导出模型、网页和视频
 
@@ -174,6 +174,19 @@ python tools/export_html.py \
   --output work/reconstruction/export/viewer.html \
   --title "圣诞肖像"
 ```
+
+### 静态网站打包与验证
+
+[在线展示](https://arekejoker.github.io/gaussian-turntable/) 使用与离线版相同的渲染器、视角和控制。只需下载发布版 `model.ply` 和 `viewer.html`，按下文安装 Playwright、Chromium 并执行 `npm ci`，无需 CUDA 训练环境。
+
+```bash
+python tools/build_site.py --out work/site
+python tests/site.py work/site
+```
+
+构建时，Chromium 离线调用 Spark 的 PLY 解码器，提取两个高斯属性缓冲区和四个球谐颜色缓冲区。每个缓冲区单独用 gzip 压缩，文件名包含内容哈希。浏览器还原这些缓冲区后直接绘制 465,247 个高斯点。加载时播放粒子开场预览。
+
+测试拦截静态文件请求，在同一浏览器里对比在线和离线页面的全身、正面及两侧面部截图，检查拖动、缩放、手机触控和断网提示。构建输出目录须为新目录。发布时将其内容连同 `.nojekyll` 放入 GitHub Pages 的 `gh-pages` 分支根目录。部署到自己的域名时，先在 [分享卡片信息](../viewer/site-head.html) 中修改网址。浏览器直接从磁盘打开时请用离线版。
 
 ## 6. 粒子成形与鼠标环绕
 

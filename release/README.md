@@ -1,5 +1,7 @@
 # Gaussian Turntable · 圣诞肖像
 
+[直接打开 360° 在线展示](https://arekejoker.github.io/gaussian-turntable/) · 鼠标或手指拖动旋转，滚轮或双指缩放。
+
 [**下载 7 秒展示片**](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/turntable.mp4) · [9 秒原速版](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/turntable-9s.mp4) · [离线交互页](https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/viewer.html)
 
 前 2 秒，465,247 个发光粒子汇聚成圣诞肖像。画面接入实际网页后，鼠标拖动人物完成 360° 环绕。想自己控制视角，可以下载 `viewer.html`，用开启硬件加速的桌面浏览器打开。左右拖动旋转，滚轮缩放，点「面部」看近景，点「复位」返回正面。

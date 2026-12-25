@@ -1,0 +1,22 @@
+<meta name="description" content="拖动旋转圣诞肖像，放大查看 465,247 个高斯点构成的三维细节。">
+<meta property="og:title" content="Gaussian Turntable · 圣诞肖像">
+<meta property="og:description" content="在浏览器里拖动旋转、放大面部，360° 观看三维高斯肖像。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arekejoker.github.io/gaussian-turntable/">
+<meta property="og:image" content="https://arekejoker.github.io/gaussian-turntable/github-social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="./turntable.webp">
+<style>
+.loading :is(canvas,nav,header,aside,#floor,#hint){visibility:hidden}
+#splash:not([hidden]){position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;padding:12px;text-align:center}
+#splash img{height:min(64vh,95vw);aspect-ratio:4/5;object-fit:contain;border-radius:12px;box-shadow:0 16px 65px #4525151c}
+#splash progress{width:min(55vw,240px);height:6px;accent-color:#932132}
+#splash a,#project{font-size:12px;color:#842334;text-underline-offset:4px}
+#project{position:fixed;right:4vw;bottom:max(5vh,env(safe-area-inset-bottom));text-decoration:none}
+#project:hover{text-decoration:underline}
+@media(max-width:630px){html:not(.loading) #project{display:none}#project{bottom:2vh}}
+@media(max-height:500px){#splash:not([hidden]){gap:7px}#splash img{height:54vh}}
+</style>

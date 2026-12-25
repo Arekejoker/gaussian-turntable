@@ -1,18 +1,28 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
+import { loadOnline, showFailure, showScene } from "./site.js";
 
 async function main() {
   const {studio, captureOrbit, center, up, camera, count, halfWidth, halfHeight} =
     JSON.parse(document.getElementById('pose').textContent);
-  const encoded = document.getElementById('model');
-  const raw = atob(encoded.textContent);
-  const bytes = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-  encoded.remove();
+  let bytes;
+  if (!__HOSTED__) {
+    const encoded = document.getElementById('model');
+    const raw = atob(encoded.textContent);
+    bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    encoded.remove();
+  }
   const scene = new THREE.Scene();
   const renderer = new THREE.WebGLRenderer({alpha:true});
   document.body.prepend(renderer.domElement);
+  if (__HOSTED__) {
+    renderer.domElement.addEventListener('webglcontextlost', () => {
+      renderer.setAnimationLoop(null);
+      showFailure();
+    });
+  }
   const verticalFov = tangent => 2*Math.atan(tangent)*180/Math.PI;
   const view = new THREE.PerspectiveCamera(verticalFov(halfHeight), 1, .005, 100);
   view.up.fromArray(up);
@@ -58,7 +68,8 @@ async function main() {
   const spark = new SparkRenderer({renderer, autoUpdate:!studio,
     onDirty:studio ? undefined : invalidate, ...settings});
   scene.add(spark);
-  const mesh = new SplatMesh({fileBytes:bytes,fileName:'model.ply',extSplats:studio});
+  const mesh = __HOSTED__ ? await loadOnline() :
+    new SplatMesh({fileBytes:bytes,fileName:'model.ply',extSplats:studio});
   scene.add(mesh);
   await mesh.initialized;
   document.querySelector('output').textContent = count.toLocaleString() + ' 个高斯点';
@@ -157,14 +168,20 @@ async function main() {
       scene.updateMatrixWorld();
       await spark.update({scene,camera:frame});
       renderer.render(scene,frame);
+      if (__HOSTED__) showScene();
       if (!dirty) renderer.domElement.setAttribute('aria-busy','false');
     } catch (error) {
       renderer.setAnimationLoop(null);
       document.querySelector('output').textContent = '显示失败 · ' + error.message;
+      if (__HOSTED__) showFailure();
       console.error(error);
     } finally {
       sorting = false;
     }
   });
 }
-main().catch(error => {document.querySelector('output').textContent = '加载失败 · ' + error.message; console.error(error)});
+main().catch(error => {
+  if (__HOSTED__) showFailure();
+  document.querySelector('output').textContent = '加载失败 · ' + error.message;
+  console.error(error);
+});

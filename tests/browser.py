@@ -25,7 +25,7 @@ def verify(root):
     return pose, hashlib.sha256(data[data.index(b"</script>", end) + 9 :]).hexdigest()
 
 
-def test(browser, label, root):
+def test(browser, label, root, *, open_site=None):
     pose, code = verify(root)
     page = browser.new_page(viewport={"width": 920, "height": 960})
     page.set_default_timeout(90000)
@@ -35,8 +35,13 @@ def test(browser, label, root):
         "console",
         lambda msg: errors.append(msg.text[:170]) if msg.type == "error" else None,
     )
-    page.context.set_offline(True)
-    page.goto((root / "viewer.html").as_uri())
+    if open_site is None:
+        page.context.set_offline(True)
+        page.goto((root / "viewer.html").as_uri())
+    else:
+        open_site(page)
+        page.wait_for_selector("#splash", state="hidden", timeout=30000)
+        page.add_style_tag(content="#project {display:none}")
     page.wait_for_function(
         "document.querySelector('output').textContent.includes('个高斯点')"
     )

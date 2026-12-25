@@ -1,11 +1,11 @@
 # 可复制的 Agent 提示词
 
-这段提示词以私有仓库和归档 PNG 为起点。执行环境需要获得仓库读取权限，并提供可用的 NVIDIA CUDA GPU。
+这段提示词以公开仓库和归档 PNG 为起点。复现训练需要可用的 NVIDIA CUDA GPU。仅需浏览成品时，直接打开[在线展示](https://arekejoker.github.io/gaussian-turntable/)。
 
 ```text
 请复现 Arekejoker/gaussian-turntable 的圣诞肖像。目标是一个支持任意水平角度旋转的静态 3DGS 人物，一份离线交互网页、带粒子开场和鼠标环绕的 7 秒与 9 秒展示片，以及单独的纯模型环绕片。
 
-读取仓库的 README.md、AGENTS.md、docs/reproduce.md。若本地没有项目，用已获授权的 GitHub CLI 克隆私有仓库，使用 v1.1.0 对应的源码和素材。全程在本机处理，不更改 GitHub 可见性，不上传素材到第三方。
+若本地没有项目，执行 git clone https://github.com/Arekejoker/gaussian-turntable.git。读取仓库的 README.md、AGENTS.md、docs/reproduce.md。使用 main 分支的代码和 v1.1.0 发布的素材。全程在本机处理，不更改 GitHub 可见性，不上传素材到第三方。
 
 在仓库根目录运行 python3 tools/check.py。缺少 release/orbit-124.zip 时执行 gh release download v1.1.0 -p orbit-124.zip -D release。核对 release/SHA256SUMS 中对应的哈希。使用归档中的 124 张 896 × 1792 全身 PNG 作为唯一的 RGB 数据源。直接使用 assets/masks.zip 和 records/views.json、records/intrinsics.json。无需调用生成模型，也不要另生成头部序列。
 

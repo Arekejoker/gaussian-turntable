@@ -1,12 +1,12 @@
 # Gaussian Turntable · Agent 操作指南
 
-这是一套固定姿态、单人、整圈全身 3D Gaussian Splatting 工程。先读 [README](README.md) 和 [复现教程](docs/reproduce.md)，根据用户目标选择最短执行路径。所有命令从仓库根目录执行。文件分为 Git 中的工程和 [私有 Release](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0) 中的大附件。
+这是一套固定姿态、单人、整圈全身 3D Gaussian Splatting 工程。先读 [README](README.md) 和 [复现教程](docs/reproduce.md)，根据用户目标选择最短执行路径。所有命令从仓库根目录执行。文件分为 Git 中的工程和 [Release](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0) 中的大附件。
 
 ## 按目标操作
 
 | 用户目标 | 输入 | 动作与验收 |
 | --- | --- | --- |
-| 浏览模型 | `viewer.html` | 用有权限的账号下载单文件。保存到本地后直接打开，确认显示 465,247 个点，可旋转、缩放、复位 |
+| 浏览模型 | [在线展示](https://arekejoker.github.io/gaussian-turntable/) 或 `viewer.html` | 直接访问或下载离线文件。确认显示 465,247 个点，可旋转、缩放、复位 |
 | 获取模型 | `model.ply` | 下载二进制 PLY，核对 [SHA256SUMS](release/SHA256SUMS)。渲染时使用 [相机记录](records/view.json) |
 | 修改网页 | `model.ply`、`records/view.json` | 修改 [模板](viewer/index.html) 和 [交互逻辑](viewer/viewer.js)，执行 `npm ci` 和 `python3 tools/export_html.py --output work/viewer.html`。新页面应内嵌同一个模型 |
 | 重建模型 | `orbit-124.zip`、Git 中的遮罩和机位 | 准备 CUDA 与 Node 环境后，执行 `python3 tools/reconstruct.py all`。交付 `work/reconstruction/export/` 中的产物 |
@@ -17,14 +17,14 @@
 
 ## 下载与打开
 
-仅需浏览时，下载 HTML 即可。在用户指定的本地桌面打开。远程机器上的文件应提供可授权下载的链接或实际本地路径。
+仅需浏览时，提供[在线展示](https://arekejoker.github.io/gaussian-turntable/)。需要离线使用时下载 HTML。
 
 ```bash
 gh release download v1.1.0 --repo Arekejoker/gaussian-turntable -p viewer.html -D release
 (cd release && grep '  viewer.html$' SHA256SUMS | sha256sum -c -)
 ```
 
-若文件已存在，先检查哈希。遇到 GitHub 404 时先确认当前账号对该私有仓库的访问权限和标签。保留仓库与附件的私有可见性，不向公共图床、CDN 或其他服务转存。调用 ComfyUI 时使用用户授权的实例。
+若文件已存在，先检查哈希。遇到 GitHub 404 时检查标签和文件名。调用 ComfyUI 时使用用户授权的实例。仅在用户明确要求时发布产物。
 
 ## 工程约定
 

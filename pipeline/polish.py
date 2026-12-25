@@ -90,8 +90,14 @@ def refine(train, dest, steps, limit, extra=None):
     views, extra = training_views(train, settings, extra)
     path = train / f"params_{settings['steps'] - 1}.pt"
     initial = torch.load(path, weights_only=True, map_location="cpu")
-    if (dest / "settings.json").exists():
-        raise FileExistsError(f"Completed stage in {dest}")
+    marker = dest / "settings.json"
+    if marker.exists():
+        previous = json.loads(marker.read_text())
+        if (
+            previous["steps"] != steps // 2
+            or Path(previous["source"]) != train.resolve()
+        ):
+            raise FileExistsError(f"Completed or unrelated stage in {dest}")
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(train / "dataset.json", dest / "dataset.json")
     torch.manual_seed(712)
@@ -212,6 +218,8 @@ def refine(train, dest, steps, limit, extra=None):
             torch.save(
                 {k: v.detach().cpu() for k, v in p.items()}, dest / f"params_{s}.pt"
             )
+            if s + 1 < steps:
+                continue
             info = dict(
                 settings,
                 steps=s + 1,
@@ -223,7 +231,9 @@ def refine(train, dest, steps, limit, extra=None):
                 max_registration_px=limit,
                 pose_optimization=False,
             )
-            (dest / "settings.json").write_text(json.dumps(info, indent=2))
+            pending = dest / "settings.json.tmp"
+            pending.write_text(json.dumps(info, indent=2))
+            pending.replace(marker)
     print("finished", time.time() - t0, flush=True)
 
 

@@ -3,9 +3,11 @@
 import argparse
 import base64
 import json
+import math
 import subprocess
 from html import escape
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,27 +42,47 @@ def count_vertices(path):
         return count
 
 
-def build(model, config, filename, title):
+def vector(value, length):
+    if (
+        not isinstance(value, list)
+        or len(value) != length
+        or any(type(x) not in (int, float) or not math.isfinite(x) for x in value)
+    ):
+        raise ValueError(f"Expected {length} finite camera values")
+    return value
+
+
+def camera_pose(model, config):
     jobs = json.loads(config.read_text())
     first = jobs["views"][0]
-    w, h = first["size"]
+    w, h = vector(first["size"], 2)
+    if len(first["K"]) != 3 or len(first["c2w"]) != 4:
+        raise ValueError("Expected a 3x3 intrinsic matrix and a 4x4 camera pose")
+    k = [vector(row, 3) for row in first["K"]]
+    transform = [vector(row, 4) for row in first["c2w"]]
+    if min(w, h, k[0][0], k[1][1]) <= 0 or type(jobs["capture_orbit"]) is not bool:
+        raise ValueError("Invalid camera dimensions, focal length or orbit flag")
     count = count_vertices(model)
     if count != jobs["gaussians"]:
         raise ValueError("Point count does not match camera record")
-    pose = dict(
+    return dict(
         studio=True,
         captureOrbit=jobs["capture_orbit"],
-        halfWidth=w / (2 * first["K"][0][0]),
-        halfHeight=h / (2 * first["K"][1][1]),
-        center=jobs["center"],
-        up=jobs["up"],
+        halfWidth=w / (2 * k[0][0]),
+        halfHeight=h / (2 * k[1][1]),
+        center=vector(jobs["center"], 3),
+        up=vector(jobs["up"], 3),
         count=count,
-        camera=[r[3] for r in first["c2w"][:3]],
+        camera=[r[3] for r in transform[:3]],
     )
-    js = subprocess.check_output(
+
+
+def bundle(entry="viewer/viewer.js", hosted=False):
+    return subprocess.check_output(
         [
             ROOT / "node_modules/.bin/esbuild",
-            "viewer/viewer.js",
+            entry,
+            f"--define:__HOSTED__={'true' if hosted else 'false'}",
             "--bundle",
             "--minify",
             "--format=esm",
@@ -69,27 +91,39 @@ def build(model, config, filename, title):
         cwd=ROOT,
         text=True,
     )
+
+
+def html_start(title, pose):
     page = (ROOT / "viewer/index.html").read_text().replace("__TITLE__", escape(title))
+    for name in ("LICENSE.spark", "LICENSE.three", "LICENSE.fflate"):
+        page += "\n<!--\n" + (ROOT / "viewer" / name).read_text() + "\n-->\n"
+    data = json.dumps(pose, allow_nan=False).replace("<", r"\u003c")
+    return page + f'<script id="pose" type="application/json">{data}</script>'
+
+
+def build(model, config, filename, title):
+    for source in (model, config):
+        if filename.resolve() == source.resolve() or (
+            filename.exists() and filename.samefile(source)
+        ):
+            raise ValueError("The output cannot overwrite the model or camera record")
+    pose = camera_pose(model, config)
+    page = html_start(title, pose)
+    js = bundle()
     filename.parent.mkdir(parents=True, exist_ok=True)
-    with filename.open("wb") as f:
-        f.write(page.encode())
-        for name in [
-            "viewer/LICENSE.spark",
-            "viewer/LICENSE.three",
-            "viewer/LICENSE.fflate",
-        ]:
-            f.write(("\n<!--\n" + (ROOT / name).read_text() + "\n-->\n").encode())
-        f.write(
-            f'<script id="pose" type="application/json">{json.dumps(pose)}</script>'.encode()
-        )
-        f.write(b'<script id="model" type="application/octet-stream">')
-        with model.open("rb") as source:
-            for block in iter(lambda: source.read(3 * 1024**2), b""):
-                f.write(base64.b64encode(block))
-        f.write(b'</script><script type="module">')
-        f.write(js.replace("</script", r"<\/script").encode())
-        f.write(b"</script></html>")
-    print(f"{filename} ({count:,} splats)")
+    with TemporaryDirectory(dir=filename.parent) as folder:
+        pending = Path(folder) / "viewer.html"
+        with pending.open("wb") as f:
+            f.write(page.encode())
+            f.write(b'<script id="model" type="application/octet-stream">')
+            with model.open("rb") as source:
+                for block in iter(lambda: source.read(3 * 1024**2), b""):
+                    f.write(base64.b64encode(block))
+            f.write(b'</script><script type="module">')
+            f.write(js.replace("</script", r"<\/script").encode())
+            f.write(b"</script></html>")
+        pending.replace(filename)
+    print(f"{filename} ({pose['count']:,} splats)")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,8 @@
 # Gaussian Turntable · 圣诞肖像
 
-![圣诞肖像，封面人物由仓库中的三维高斯模型渲染](docs/github-social-preview.png)
+[![圣诞肖像，点击进入在线 3D 展示](docs/github-social-preview.png)](https://arekejoker.github.io/gaussian-turntable/)
+
+**[直接打开 360° 交互展示 ↗](https://arekejoker.github.io/gaussian-turntable/)**　用鼠标或手指拖动旋转，滚轮或双指缩放。点击「面部」查看细节。
 
 从一张全身定妆图出发，用 MiniMax H3 生成一圈固定姿态的全身视图，再用 98 个机位训练出一个 **465,247 个高斯点的 3DGS 模型**。下载一个 HTML，就能离线拖动人物、放大面部、转到背面看围巾的流苏。
 
@@ -14,7 +16,7 @@
 
 ## 选择要下载的文件
 
-[v1.1.0 全部附件](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0) 沿用仓库的访问权限。请先登录有权限的 GitHub 账号。
+[v1.1.0 全部附件](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0) 可直接下载。
 
 | 想做什么 | 下载 | 使用方式 |
 | --- | --- | --- |
@@ -63,7 +65,7 @@ H3 提供 **124 张全身图**。首尾附近的多个画面很相似，且角�
 
 ## 复现入口
 
-以下命令在仓库根目录执行，GitHub CLI 需要已登录且有仓库读取权限。
+以下命令在仓库根目录执行。示例使用已登录的 GitHub CLI，也可从 [Release](https://github.com/Arekejoker/gaussian-turntable/releases/tag/v1.1.0) 手动下载所需文件到 `release/`。
 
 ### 只修改网页
 
@@ -76,6 +78,8 @@ python3 tools/export_html.py --output work/viewer.html
 ```
 
 直接打开 `work/viewer.html`。打包会核对 PLY 点数和相机记录，整个过程无需训练环境。
+
+要构建同款在线展示，见[静态网站打包与验证](docs/reproduce.md#静态网站打包与验证)。在线版让 Spark 提前解码 PLY，浏览器载入约 31.3 MB 的模型数据，保留全部高斯点和三阶球谐颜色。
 
 ### 从现成素材训练
 
@@ -133,4 +137,8 @@ python3 tools/generate.py orbit
 - [pipeline/](pipeline/) 实现标定、训练与导出。[tools/](tools/) 提供各阶段命令。[tests/](tests/) 用于浏览器复验。
 - [records/](records/) 保存成品相机、素材和权重摘要以及实测数据。[release/](release/) 包含演示视频、说明与下载校验表。
 
-仓库及附件为私有内容，未附带上游生成模型权重。查看器使用 Three.js、Spark 和 fflate，相关许可文本见 [viewer/](viewer/)，离线文件中也保留了对应声明。
+## 使用说明
+
+本仓库公开展示项目和复现步骤，未附带上游生成模型权重。项目代码、人物素材、训练帧、视频和 3DGS 模型未另行授予开源或商用许可。涉及再分发或商用时，请先确认相应权利和上游使用条款。
+
+查看器使用 Three.js、Spark 和 fflate，相关许可见 [viewer/](viewer/)。在线和离线网页均保留对应声明。
