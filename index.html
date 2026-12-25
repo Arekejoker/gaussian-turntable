@@ -1,0 +1,144 @@
+<!doctype html><html class="loading" lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>圣诞肖像 · 360°</title>
+<meta name="description" content="拖动旋转圣诞肖像，放大查看 465,247 个高斯点构成的三维细节。">
+<meta property="og:title" content="Gaussian Turntable · 圣诞肖像">
+<meta property="og:description" content="在浏览器里拖动旋转、放大面部，360° 观看三维高斯肖像。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arekejoker.github.io/gaussian-turntable/">
+<meta property="og:image" content="https://arekejoker.github.io/gaussian-turntable/github-social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="./turntable.webp">
+<style>
+.loading :is(canvas,nav,header,aside,#floor,#hint){visibility:hidden}
+#splash:not([hidden]){position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;padding:12px;text-align:center}
+#splash img{height:min(64vh,95vw);aspect-ratio:4/5;object-fit:contain;border-radius:12px;box-shadow:0 16px 65px #4525151c}
+#splash progress{width:min(55vw,240px);height:6px;accent-color:#932132}
+#splash a,#project{font-size:12px;color:#842334;text-underline-offset:4px}
+#project{position:fixed;right:4vw;bottom:max(5vh,env(safe-area-inset-bottom));text-decoration:none}
+#project:hover{text-decoration:underline}
+@media(max-width:630px){html:not(.loading) #project{display:none}#project{bottom:2vh}}
+@media(max-height:500px){#splash:not([hidden]){gap:7px}#splash img{height:54vh}}
+</style>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:radial-gradient(ellipse at 48% 40%,#faf8f5 0%,#e7e5e2 56%,#c4c4c6 115%);
+color:#272426;font:14px system-ui,"Noto Sans CJK SC",sans-serif;user-select:none}
+canvas{display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,aside,nav{position:fixed}header{left:4vw;top:4vh;pointer-events:none}
+h1{font:500 clamp(22px,3.2vw,38px)/1.25 "Noto Serif CJK SC",serif;letter-spacing:.12em;margin:0 0 10px}
+output{font-size:11px;color:#625c5c;letter-spacing:.045em}
+aside{right:4vw;top:4vh;display:grid;gap:10px;justify-items:end}
+#angle{font:500 16px ui-monospace,monospace;letter-spacing:.06em}
+nav{bottom:max(2.8vh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;
+padding:5px;background:#ffffffe0;border:1px solid #fff;border-radius:30px;box-shadow:0 5px 28px #32251c19}
+button{cursor:pointer;color:inherit;border:0;border-radius:22px;background:transparent;font:500 13px system-ui;padding:10px 16px;white-space:nowrap}
+button:focus-visible{outline:2px solid #92182d;outline-offset:2px}
+button:hover{background:#0001}
+button[aria-pressed=true]{background:#e7e1dc}
+#auto{background:#932132;color:white;padding-inline:20px}
+#auto:hover{background:#771526}
+#mode{border:1px solid #19111630;background:#ffffff75;padding:7px 14px}
+#hint{position:fixed;bottom:5%;left:4vw;color:#665f60;font-size:11px;letter-spacing:.04em;pointer-events:none}
+#floor{position:fixed;left:0;top:0;pointer-events:none;z-index:-1;height:3.7vh;transform:translate(-50%,-50%);
+background:radial-gradient(ellipse,#2d212041,transparent 70%)}
+@media(max-width:1070px){#hint{display:none}}
+@media(max-width:520px),(max-height:550px){header,aside{top:2vh}h1{margin-bottom:4px;font-size:18px}
+output{font-size:10px}nav{bottom:max(1.3vh,env(safe-area-inset-bottom));padding:4px}
+button,#auto{font-size:12px;padding:9px 11px}#mode{font-size:11px;padding:5px 9px}#angle{font-size:13px}}
+@media(max-width:350px){nav button,#auto{padding-inline:7px}}
+</style>
+<div id="floor"></div>
+<header><h1>圣诞肖像</h1><output>正在载入模型…</output></header>
+<aside><span id="angle">000°</span><button id="mode" title="切换水平旋转和自由俯仰">自由视角</button></aside>
+<div id="hint">拖动旋转　滚轮缩放　← → 微调</div>
+<nav aria-label="视图控制"><button id="auto">自动旋转</button><button id="portrait">面部</button><button id="back">背面</button><button id="reset">复位</button></nav>
+
+<!--
+The MIT License
+
+Copyright © 2025 WORLD LABS TECHNOLOGIES, INC.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+
+<!--
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+
+<!--
+MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<script id="pose" type="application/json">{"studio": true, "captureOrbit": true, "halfWidth": 0.06436781609195402, "halfHeight": 0.11443167305236271, "center": [0.0, 0.0, 0.0], "up": [0.0, -1.0, 0.0], "count": 465247, "camera": [0.0, -0.2628479945237135, -5.015438511602213], "resources": [{"file": "points-e80ec504139966ca.bin", "size": 6426237, "raw": 7471104}, {"file": "color-384f78971716d590.bin", "size": 6763927, "raw": 7471104}, {"file": "sh1-94c00a160e343608.bin", "size": 4566923, "raw": 7471104}, {"file": "sh2-28c678059786f1c1.bin", "size": 4541474, "raw": 7471104}, {"file": "sh3a-30435508d8743349.bin", "size": 4502934, "raw": 7471104}, {"file": "sh3b-0c8cdf44e99da120.bin", "size": 4518957, "raw": 7471104}]}</script><main id="splash">
+  <img src="./turntable.webp" alt="粒子聚成圣诞肖像，随后镜头环绕人物一周">
+  <span id="loading-status">正在载入 3D 模型…</span>
+  <progress aria-label="模型载入进度" max="1" value="0"></progress>
+  <div>
+    <a id="retry" href="./" hidden>重新加载</a>
+    <a href="https://github.com/Arekejoker/gaussian-turntable/releases/download/v1.1.0/viewer.html">下载离线版</a>
+  </div>
+  <noscript>启用 JavaScript 后即可拖动旋转。</noscript>
+</main>
+<a id="project" href="https://github.com/Arekejoker/gaussian-turntable" target="_blank" rel="noopener">GitHub ↗</a>
+<script type="module" src="./viewer-cb945a09933ea123.js"></script></html>
